@@ -141,8 +141,12 @@
     list.innerHTML = items.map((item) => `<div data-row>${textRow(item)}</div>`).join("");
     const rows = $$("[data-row]", list);
 
+    const filteringNow = () => active !== "all" || query.length > 0;
+    const syncPreview = () => {
+      preview.hidden = filteringNow() || details.open || !opts.preview;
+    };
     const apply = () => {
-      const filtering = active !== "all" || query.length > 0;
+      const filtering = filteringNow();
       let shown = 0;
       items.forEach((item, i) => {
         const hay = (opts.hay ? opts.hay(item) : item.title).toLowerCase();
@@ -153,9 +157,9 @@
       empty.hidden = shown !== 0;
       summary.textContent = filtering ? `${shown} match${shown === 1 ? "" : "es"}` : opts.summary;
       if (filtering) details.open = true;
-      preview.hidden = details.open || !opts.preview;
+      syncPreview();
     };
-    details.addEventListener("toggle", () => { preview.hidden = details.open || !opts.preview; });
+    details.addEventListener("toggle", syncPreview);
     input.addEventListener("input", () => { query = input.value.trim().toLowerCase(); apply(); });
     const filterBar = $(".filters", el);
     if (filterBar) {
